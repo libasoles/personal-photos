@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7LTHZ96BJF"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-7LTHZ96BJF");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Parnaso</title>
+    <meta name="description" content="Parnaso: fotos en formato stories." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://guillermoperez.com.ar/parnaso/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content="Parnaso" />
+    <meta property="og:description" content="Parnaso: fotos en formato stories." />
+    <meta property="og:url" content="https://guillermoperez.com.ar/parnaso/" />
+    <meta property="og:image" content="https://guillermoperez.com.ar/parnaso/Parnaso_01.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { height: 100%; background: #000; overflow: hidden; }
+      body { display: flex; justify-content: center; font-family: system-ui, sans-serif; }
+      .stories {
+        position: relative;
+        height: 100vh; height: 100dvh;
+        aspect-ratio: 9 / 16;
+        max-width: 100vw;
+        background: #111;
+      }
+      .track {
+        display: flex;
+        height: 100%;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .track::-webkit-scrollbar { display: none; }
+      .track img {
+        flex: 0 0 100%;
+        width: 100%; height: 100%;
+        object-fit: cover;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      /* En mobile, ocupar toda la pantalla */
+      @media (max-aspect-ratio: 9/16) {
+        .stories { width: 100vw; height: 100dvh; aspect-ratio: auto; }
+      }
+      .bars {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; gap: 3px;
+        padding: calc(env(safe-area-inset-top) + 8px) 8px 0;
+        pointer-events: none; z-index: 2;
+      }
+      .bars i {
+        flex: 1; height: 3px; border-radius: 2px;
+        background: rgba(255,255,255,.35);
+        transition: background .2s;
+      }
+      .bars i.on { background: #fff; }
+      .zone {
+        position: absolute; top: 0; bottom: 0; width: 30%;
+        z-index: 1; cursor: pointer; border: 0; background: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .prev { left: 0; } .next { right: 0; }
+      h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    </style>
+  </head>
+  <body>
+    <main class="stories" id="stories">
+      <h1>Parnaso</h1>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <button class="zone prev" id="prev" aria-label="Anterior"></button>
+      <button class="zone next" id="next" aria-label="Siguiente"></button>
+      <div class="track" id="track"></div>
+    </main>
+    <script>
+      const N = 16;
+      const files = Array.from({ length: N }, (_, i) => {
+        const n = String(i + 1).padStart(2, "0");
+        return `Parnaso_${n}.${[4, 14, 15, 16].includes(i + 1) ? "png" : "jpg"}`;
+      });
+      const track = document.getElementById("track");
+      const bars = document.getElementById("bars");
+      files.forEach((f, i) => {
+        const img = new Image();
+        img.src = f;
+        img.alt = `Parnaso ${i + 1} de ${N}`;
+        img.decoding = "async";
+        img.draggable = false;
+        if (i > 1) img.loading = "lazy";
+        track.appendChild(img);
+        bars.appendChild(document.createElement("i"));
+      });
+      let cur = 0;
+      const mark = () => {
+        [...bars.children].forEach((b, i) => b.classList.toggle("on", i <= cur));
+      };
+      const go = (i) => {
+        i = Math.max(0, Math.min(N - 1, i));
+        track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+      };
+      track.addEventListener("scroll", () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== cur) { cur = i; mark(); gtag("event", "parnaso_slide", { index: i + 1 }); }
+      }, { passive: true });
+      document.getElementById("prev").onclick = () => go(cur - 1);
+      document.getElementById("next").onclick = () => go(cur + 1);
+      addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " ") go(cur + 1);
+        if (e.key === "ArrowLeft") go(cur - 1);
+      });
+      mark();
+    </script>
+  </body>
+</html>
